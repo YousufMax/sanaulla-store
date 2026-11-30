@@ -1,19 +1,39 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { handleApiError } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const envFlags = {
+    hasDatabaseUrl: Boolean(process.env.DATABASE_URL),
+    databaseUrlPrefix: process.env.DATABASE_URL
+      ? process.env.DATABASE_URL.split(':')[0]
+      : null,
+    hasPostgresUrl: Boolean(process.env.POSTGRES_URL),
+    hasPostgresPrismaUrl: Boolean(process.env.POSTGRES_PRISMA_URL),
+    hasPrismaDatabaseUrl: Boolean(process.env.PRISMA_DATABASE_URL),
+    hasJwtSecret: Boolean(process.env.JWT_SECRET),
+  };
+
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    const [userCount, productCount] = await Promise.all([
+      prisma.user.count(),
+      prisma.product.count(),
+    ]);
     return NextResponse.json({
-      success: true,
-      status: 'healthy',
-      database: 'connected',
-      timestamp: new Date().toISOString(),
+      ok: true,
+      envFlags,
+      userCount,
+      productCount,
     });
-  } catch (error) {
-    return handleApiError(error, 'HealthCheck');
+  } catch (err) {
+    return NextResponse.json(
+      {
+        ok: false,
+        envFlags,
+        error: err instanceof Error ? err.message.slice(0, 300) : 'Unknown DB error',
+      },
+      { status: 500 }
+    );
   }
 }
