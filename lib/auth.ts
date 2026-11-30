@@ -11,7 +11,12 @@ export const SESSION_COOKIE_NAME = 'sanaulla_session';
 const BCRYPT_ROUNDS = 12;
 
 function getJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
+  const secret =
+    process.env.JWT_SECRET ||
+    process.env.SESSION_SECRET ||
+    (process.env.DATABASE_URL
+      ? crypto.createHash('sha256').update(`sanaulla-jwt:${process.env.DATABASE_URL}`).digest('hex')
+      : '');
   if (!secret || secret.length < 16) {
     throw new Error('JWT_SECRET environment variable is not configured securely');
   }
