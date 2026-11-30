@@ -1,0 +1,108 @@
+import { ForbiddenError } from './errors';
+
+export const SYSTEM_ROLES = {
+  SUPER_ADMIN: 'super-admin',
+  ADMIN: 'admin',
+  MANAGER: 'manager',
+  PRODUCT_MANAGER: 'product-manager',
+  ORDER_MANAGER: 'order-manager',
+  INVENTORY_MANAGER: 'inventory-manager',
+  FINANCE_MANAGER: 'finance-manager',
+  CUSTOMER_SUPPORT: 'customer-support',
+  MARKETING_MANAGER: 'marketing-manager',
+} as const;
+
+export const PERMISSIONS = {
+  PRODUCTS_READ: 'products:read',
+  PRODUCTS_WRITE: 'products:write',
+  PRODUCTS_DELETE: 'products:delete',
+  ORDERS_READ: 'orders:read',
+  ORDERS_MANAGE: 'orders:manage',
+  INVENTORY_READ: 'inventory:read',
+  INVENTORY_MANAGE: 'inventory:manage',
+  FINANCE_READ: 'finance:read',
+  FINANCE_MANAGE: 'finance:manage',
+  USERS_READ: 'users:read',
+  USERS_MANAGE: 'users:manage',
+  STAFF_MANAGE: 'staff:manage',
+  COUPONS_MANAGE: 'coupons:manage',
+  SUPPORT_MANAGE: 'support:manage',
+  AUDIT_READ: 'audit:read',
+  SETTINGS_MANAGE: 'settings:manage',
+} as const;
+
+export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
+
+export const ROLE_PERMISSION_MATRIX: Record<string, PermissionCode[]> = {
+  [SYSTEM_ROLES.SUPER_ADMIN]: Object.values(PERMISSIONS),
+  [SYSTEM_ROLES.ADMIN]: [
+    PERMISSIONS.PRODUCTS_READ,
+    PERMISSIONS.PRODUCTS_WRITE,
+    PERMISSIONS.PRODUCTS_DELETE,
+    PERMISSIONS.ORDERS_READ,
+    PERMISSIONS.ORDERS_MANAGE,
+    PERMISSIONS.INVENTORY_READ,
+    PERMISSIONS.INVENTORY_MANAGE,
+    PERMISSIONS.FINANCE_READ,
+    PERMISSIONS.FINANCE_MANAGE,
+    PERMISSIONS.USERS_READ,
+    PERMISSIONS.USERS_MANAGE,
+    PERMISSIONS.COUPONS_MANAGE,
+    PERMISSIONS.SUPPORT_MANAGE,
+    PERMISSIONS.AUDIT_READ,
+    PERMISSIONS.SETTINGS_MANAGE,
+  ],
+  [SYSTEM_ROLES.MANAGER]: [
+    PERMISSIONS.PRODUCTS_READ,
+    PERMISSIONS.PRODUCTS_WRITE,
+    PERMISSIONS.ORDERS_READ,
+    PERMISSIONS.ORDERS_MANAGE,
+    PERMISSIONS.INVENTORY_READ,
+    PERMISSIONS.INVENTORY_MANAGE,
+    PERMISSIONS.FINANCE_READ,
+    PERMISSIONS.USERS_READ,
+    PERMISSIONS.COUPONS_MANAGE,
+    PERMISSIONS.SUPPORT_MANAGE,
+  ],
+  [SYSTEM_ROLES.PRODUCT_MANAGER]: [
+    PERMISSIONS.PRODUCTS_READ,
+    PERMISSIONS.PRODUCTS_WRITE,
+    PERMISSIONS.PRODUCTS_DELETE,
+    PERMISSIONS.INVENTORY_READ,
+  ],
+  [SYSTEM_ROLES.ORDER_MANAGER]: [
+    PERMISSIONS.ORDERS_READ,
+    PERMISSIONS.ORDERS_MANAGE,
+    PERMISSIONS.INVENTORY_READ,
+  ],
+  [SYSTEM_ROLES.INVENTORY_MANAGER]: [
+    PERMISSIONS.PRODUCTS_READ,
+    PERMISSIONS.INVENTORY_READ,
+    PERMISSIONS.INVENTORY_MANAGE,
+  ],
+  [SYSTEM_ROLES.FINANCE_MANAGER]: [
+    PERMISSIONS.ORDERS_READ,
+    PERMISSIONS.FINANCE_READ,
+    PERMISSIONS.FINANCE_MANAGE,
+    PERMISSIONS.AUDIT_READ,
+  ],
+  [SYSTEM_ROLES.CUSTOMER_SUPPORT]: [
+    PERMISSIONS.ORDERS_READ,
+    PERMISSIONS.USERS_READ,
+    PERMISSIONS.SUPPORT_MANAGE,
+  ],
+  [SYSTEM_ROLES.MARKETING_MANAGER]: [
+    PERMISSIONS.PRODUCTS_READ,
+    PERMISSIONS.COUPONS_MANAGE,
+  ],
+};
+
+export function hasPermission(userPermissions: string[], required: PermissionCode): boolean {
+  return userPermissions.includes(required);
+}
+
+export function assertPermission(userPermissions: string[], required: PermissionCode): void {
+  if (!hasPermission(userPermissions, required)) {
+    throw new ForbiddenError(`Missing required permission: ${required}`);
+  }
+}
