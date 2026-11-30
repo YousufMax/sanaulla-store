@@ -10,6 +10,10 @@ function resolveDatabaseUrl(): string | undefined {
     process.env.POSTGRES_URL,
     process.env.DATABASE_URL,
     process.env.PRISMA_DATABASE_URL,
+    process.env.STORAGE_PRISMA_URL,
+    process.env.STORAGE_POSTGRES_URL,
+    process.env.STORAGE_DATABASE_URL,
+    process.env.STORAGE_URL,
   ].filter((v): v is string => Boolean(v && v.trim()));
 
   // Prefer direct postgres:// or postgresql:// over prisma+postgres:// for standard PrismaClient

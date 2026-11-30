@@ -11,6 +11,11 @@ const candidates = [
   process.env.POSTGRES_PRISMA_URL,
   process.env.DATABASE_URL,
   process.env.PRISMA_DATABASE_URL,
+  process.env.STORAGE_URL_NON_POOLING,
+  process.env.STORAGE_POSTGRES_URL,
+  process.env.STORAGE_PRISMA_URL,
+  process.env.STORAGE_DATABASE_URL,
+  process.env.STORAGE_URL,
 ].filter((v) => Boolean(v && v.trim()));
 
 const migrateUrl =

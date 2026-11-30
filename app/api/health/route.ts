@@ -12,6 +12,7 @@ export async function GET() {
     hasPostgresUrl: Boolean(process.env.POSTGRES_URL),
     hasPostgresPrismaUrl: Boolean(process.env.POSTGRES_PRISMA_URL),
     hasPrismaDatabaseUrl: Boolean(process.env.PRISMA_DATABASE_URL),
+    hasStorageUrl: Boolean(process.env.STORAGE_URL || process.env.STORAGE_PRISMA_URL),
     hasJwtSecret: Boolean(process.env.JWT_SECRET),
   };
 
