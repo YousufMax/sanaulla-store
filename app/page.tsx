@@ -9,12 +9,25 @@ export const dynamic = 'force-dynamic';
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
 export default async function HomePage() {
-  const [catalog, banners, rawBrands, rawCategories] = await Promise.all([
-    getCatalogProducts({ limit: 500, sortBy: 'featured' }),
-    getStorefrontBanners(),
-    getAllBrandsWithCounts(),
-    getActiveStorefrontCategories(),
-  ]);
+  let catalog = { items: [] as Awaited<ReturnType<typeof getCatalogProducts>>['items'] };
+  let banners = await getStorefrontBanners();
+  let rawBrands: Awaited<ReturnType<typeof getAllBrandsWithCounts>> = [];
+  let rawCategories: Awaited<ReturnType<typeof getActiveStorefrontCategories>> = [];
+
+  try {
+    const [c, b, rBrands, rCats] = await Promise.all([
+      getCatalogProducts({ limit: 500, sortBy: 'featured' }),
+      getStorefrontBanners(),
+      getAllBrandsWithCounts(),
+      getActiveStorefrontCategories(),
+    ]);
+    catalog = c;
+    banners = b;
+    rawBrands = rBrands;
+    rawCategories = rCats;
+  } catch (err) {
+    console.error('[HomePage] Database query fallback:', err);
+  }
   const products = catalog.items.map(dtoToStoreProduct);
   const brands = rawBrands.map((b) => ({
     name: b.name,
